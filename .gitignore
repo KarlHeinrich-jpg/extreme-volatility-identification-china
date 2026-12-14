@@ -10,3 +10,9 @@ manuscript/*.blg
 manuscript/*.toc
 manuscript/*.synctex.gz
 Risks_submission_package.zip
+figures/*.aux
+figures/*.log
+figures/*.out
+figures/*.bbl
+figures/*.blg
+figures/*.synctex.gz
