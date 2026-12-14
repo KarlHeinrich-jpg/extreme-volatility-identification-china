@@ -1,33 +1,14 @@
+# Cover Letter
+
+14 December 2026
+
+Editorial Office
+*Risks*
+MDPI
+
 Dear Editor,
 
-Please consider the enclosed manuscript, "Real-Time Identification of Extreme
-Volatility States in China's Capital Market: A Jump–Rough Volatility
-Machine-Learning Approach," for publication in *Risks*.
-
-The paper addresses a practical problem in financial stability: extreme
-volatility is not a single state, and stabilization policy must distinguish
-jump-driven from diffusion-driven stress before choosing a tool. We propose a
-reproducible three-state typology and a compact jump–rough feature set, and we
-evaluate a walk-forward LightGBM classifier on daily CSI 300 data from 2015 to
-2026. Out of sample, the classifier attains a macro-F1 of 0.803, balanced
-accuracy of 0.778, and one-vs-rest AUCs of 0.966 and 0.913 for jump and
-diffusion stress. The binary stress probability has an AUROC of 0.944 and a
-Brier score of 0.050. Nine of ten major stress episodes are detected at a
-probability of at least 0.8, six alerts occur at or before the event start, and
-the predicted stress type matches the realized type on the day of maximum
-probability in all ten episodes. SHAP attribution shows that jump features
-account for about 38% of the explanatory weight in both stress states, whereas
-roughness features contribute 3–10%.
-
-The manuscript fits the scope of *Risks* because it develops and validates a
-risk-identification framework that combines risk measurement, machine learning,
-and interpretability, and it draws out the implications for state-contingent
-stabilization policy and exit design. The
-paper is original, is not under consideration elsewhere, and has no conflicts
-of interest. The data are from public sources, and the code is available from
-the author on request.
-
-I would be grateful for your consideration.
+We submit for your consideration the manuscript entitled “Real-Time Identification of Extreme Volatility States in China’s Capital Market: A Jump–Rough Volatility Machine-Learning Approach” by Qize Li and Yile Wang, which we believe fits the scope of *Risks* because it develops and validates a risk-identification framework for a problem at the core of financial risk management: distinguishing, in real time, between jump-driven and diffusion-driven extreme volatility. The paper builds a reproducible three-state typology from trailing realized-variance and jump-share quantiles, combines 29 jump, rough-volatility, and Hawkes-clustering features with a walk-forward LightGBM classifier, and evaluates the framework out of sample from 2020 to 2026 on the CSI 300 and, as a broad-market robustness check, on the Guozheng A index; the classifier attains a macro-F1 of 0.803 on the CSI 300 and 0.848 on the all-A-share market, detects nine of ten major stress episodes on the CSI 300 and all ten on the all-A-share market, and uses SHAP to show that jump features carry about 38% of the explanatory weight in both stress states, while a definition-free specification and a one-day-ahead exercise map the boundaries of the framework. For *Risks*, the contribution is a risk-measurement and risk-identification tool: it gives risk managers and policymakers an observable, interpretable state variable for stress monitoring, tool activation, and exit design, and it reports calibration, ablation, event-level validation, and a broad-market robustness check. The manuscript is original, is not under consideration elsewhere, and has no conflicts of interest; all data, code, and LaTeX source are publicly available at https://github.com/KarlHeinrich-jpg/extreme-volatility-identification-china.
 
 Sincerely,
 

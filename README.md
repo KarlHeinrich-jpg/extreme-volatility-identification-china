@@ -180,6 +180,13 @@ A `CITATION.cff` file is included for GitHub's citation widget.
 
 ---
 
+## Submission files
+
+- `manuscript/main.pdf` — compiled 30-page manuscript.
+- `manuscript/cover_letter.pdf` — one-page cover letter.
+- The LaTeX source is self-contained in `manuscript/`; compile with
+  `pdflatex main.tex`, `bibtex main`, and two further `pdflatex` passes.
+
 ## File map
 
 ```
