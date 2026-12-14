@@ -1,0 +1,100 @@
+%=================================================================
+% Manuscript prepared with the official MDPI LaTeX template
+% Journal: Risks (MDPI)
+%=================================================================
+\documentclass[risks,article,submit,pdftex,moreauthors]{Definitions/mdpi}
+
+%=================================================================
+% MDPI internal commands
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+\datereceived{ }
+\dateaccepted{ }
+\datepublished{ }
+\hreflink{https://doi.org/}
+
+%=================================================================
+% Additional packages
+\usepackage{xurl}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{changepage}
+\setlength{\headheight}{16.2pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.88}
+
+%=================================================================
+\Title{Real-Time Identification of Extreme Volatility States in China's
+Capital Market: A Jump--Rough Volatility Machine-Learning Approach}
+
+\TitleCitation{Real-Time Identification of Extreme Volatility States}
+
+\Author{Qize Li $^{1}$ and Yile Wang $^{1,}$*}
+
+\AuthorNames{Qize Li and Yile Wang}
+
+\AuthorCitation{Li, Q., \& Wang, Y.}
+
+\address{%
+$^{1}$ \quad School of Economics, Beijing Technology and Business University,
+Beijing 100048, China; liqize@btbu.edu.cn (Q.L.);
+2401050128@st.btbu.edu.cn (Y.W.)}
+
+\corres{Correspondence: 2401050128@st.btbu.edu.cn}
+
+\abstract{Extreme volatility is not a single state: jumps, diffusive
+fluctuations, and liquidity conditions generate distinct stress signatures.
+This paper develops a real-time identification framework combining jump,
+rough-volatility, and clustering features with a multiclass machine-learning
+classifier. Using daily CSI 300 data (2015--2026), we classify each trading day
+into calm, jump-driven stress, and diffusion-driven stress using trailing
+realized-variance and jump-share quantiles. The features cover realized
+variance and semivariance, jump counts and jump share, Hawkes branching ratios,
+and log-moment estimates of the roughness exponent $H$. A LightGBM classifier
+is trained on expanding windows with a one-year validation block and a five-day
+purge. Out of sample (2020--2026), it attains a macro-F1 of 0.803, balanced
+accuracy of 0.778, and one-vs-rest AUCs of 0.966 (jump) and 0.913 (diffusion).
+The binary stress probability has an AUROC of 0.944 and a Brier score of 0.050.
+Nine of ten major stress episodes are detected at $P\geq0.8$, and six alerts
+occur at or before the event start. SHAP attribution shows that jump features
+account for about 38\% of the explanatory weight in both stress states, whereas
+roughness features contribute 3--10\%; diffusion stress remains harder to
+identify. The framework provides a state-contingent decision input for stabilization
+tool activation and exit design.}
+
+\keyword{extreme volatility; jump risk; rough volatility; Hawkes process;
+machine learning; real-time identification; China; financial stability}
+
+%=================================================================
+\bibpunct{(}{)}{;}{x}{,}{,}
+\begin{document}
+
+\input{sections/01_introduction}
+\input{sections/02_literature}
+\input{sections/03_data}
+\input{sections/04_method}
+\input{sections/05_results}
+\input{sections/06_discussion}
+\input{sections/07_conclusion}
+
+\input{sections/09_backmatter}
+
+\reftitle{References}
+\bibliography{ref}
+
+\input{sections/08_appendix}
+
+\end{document}

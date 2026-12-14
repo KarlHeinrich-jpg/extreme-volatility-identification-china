@@ -1,0 +1,88 @@
+﻿state,feature,mean_abs_shap
+Calm,r,0.0029279832973501617
+Calm,rv_gk,0.013261090074762068
+Calm,rv5,0.8020868847776674
+Calm,rv20,0.023060137898011458
+Calm,rv60,0.015222913191865904
+Calm,rvol5,0.2978535805990213
+Calm,rvol20,0.048303045723093394
+Calm,rvol60,0.007651918246676295
+Calm,rv_ratio_5_20,0.1062376754873304
+Calm,rv_ratio_20_60,0.026375725733352416
+Calm,realized_skew_20,0.032566642758308124
+Calm,realized_kurt_20,0.0037212157228209333
+Calm,semi_ratio_20,0.006250284805764697
+Calm,vol_of_vol_20,0.007271895089545435
+Calm,jump25,0.0
+Calm,jump40,0.0
+Calm,jump_share_20,0.008409974902585217
+Calm,jump_count_20,0.0
+Calm,jump_count_60,0.05324212123443936
+Calm,jump40_count_60,0.0029494189034432244
+Calm,max_abs_r_20,0.012790330205047749
+Calm,signed_jump_20,0.00823735941363552
+Calm,H,0.019819326562405887
+Calm,H_q1,0.008686028647008107
+Calm,H_q2,0.0733311280979869
+Calm,H_std,0.002210226831755559
+Calm,hawkes_branching,0.015297014835403711
+Calm,hawkes_mu,0.02313868919035868
+Calm,hawkes_half_life,0.014455572178668863
+Jump stress,r,0.0003793783431825467
+Jump stress,rv_gk,0.05184923877450183
+Jump stress,rv5,0.2653131110054812
+Jump stress,rv20,0.028601230278184078
+Jump stress,rv60,0.003409611443327015
+Jump stress,rvol5,0.10523928107896253
+Jump stress,rvol20,0.024578861694810956
+Jump stress,rvol60,0.005111439050955484
+Jump stress,rv_ratio_5_20,0.09889020402594943
+Jump stress,rv_ratio_20_60,0.3178393178405718
+Jump stress,realized_skew_20,0.004548583524553835
+Jump stress,realized_kurt_20,0.0028699031567030694
+Jump stress,semi_ratio_20,0.0072249976189639326
+Jump stress,vol_of_vol_20,0.01304342632245947
+Jump stress,jump25,0.0
+Jump stress,jump40,0.0
+Jump stress,jump_share_20,0.3840429670224871
+Jump stress,jump_count_20,0.19595332322300577
+Jump stress,jump_count_60,0.024259540559923642
+Jump stress,jump40_count_60,0.0
+Jump stress,max_abs_r_20,0.02267968683982943
+Jump stress,signed_jump_20,0.025566173993704144
+Jump stress,H,0.005926837118544999
+Jump stress,H_q1,0.008604823313925267
+Jump stress,H_q2,0.011455842090021323
+Jump stress,H_std,0.056498092655721005
+Jump stress,hawkes_branching,0.01563714091089583
+Jump stress,hawkes_mu,0.016668913718183617
+Jump stress,hawkes_half_life,0.0013074196285912715
+Diffusion stress,r,0.0008061808593625144
+Diffusion stress,rv_gk,0.00898585711492486
+Diffusion stress,rv5,0.33243278718203784
+Diffusion stress,rv20,0.030141378625434347
+Diffusion stress,rv60,0.04118505384399594
+Diffusion stress,rvol5,0.19828489355807974
+Diffusion stress,rvol20,0.0
+Diffusion stress,rvol60,0.028141442644291782
+Diffusion stress,rv_ratio_5_20,0.06252208760177913
+Diffusion stress,rv_ratio_20_60,0.056315571163545165
+Diffusion stress,realized_skew_20,0.05195760841042787
+Diffusion stress,realized_kurt_20,0.009165454805866273
+Diffusion stress,semi_ratio_20,0.019109752613785974
+Diffusion stress,vol_of_vol_20,0.02205956477515095
+Diffusion stress,jump25,0.0
+Diffusion stress,jump40,0.0
+Diffusion stress,jump_share_20,0.36355462289159934
+Diffusion stress,jump_count_20,0.0660634498471733
+Diffusion stress,jump_count_60,0.03032510330996958
+Diffusion stress,jump40_count_60,0.013349868139988048
+Diffusion stress,max_abs_r_20,0.062381470500378206
+Diffusion stress,signed_jump_20,0.013478374673956456
+Diffusion stress,H,0.007457420793258393
+Diffusion stress,H_q1,0.00453825854531782
+Diffusion stress,H_q2,0.00656891020490921
+Diffusion stress,H_std,0.010877817996352207
+Diffusion stress,hawkes_branching,0.0037745522517524037
+Diffusion stress,hawkes_mu,0.008376629884869567
+Diffusion stress,hawkes_half_life,0.0021435179825408344

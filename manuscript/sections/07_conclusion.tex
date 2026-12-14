@@ -1,0 +1,48 @@
+\section{Conclusions}\label{sec:conclusion}
+
+This paper develops a real-time framework for identifying extreme volatility
+states in China's capital market and for separating jump-driven from
+diffusion-driven stress. The framework combines a reproducible three-state
+typology with a compact jump--rough feature set and a walk-forward LightGBM
+classifier. The typology is defined from the trailing distribution of
+five-day realized variance and the jump share, so it does not depend on ex
+post narrative labels. The feature set covers realized variance and
+semivariance, jump counts and jump share, Hawkes branching ratios, and
+log-moment estimates of the roughness exponent.
+
+The empirical results are encouraging. Out of sample from 2020 to 2026, the
+classifier attains a macro-F1 of 0.803, balanced accuracy of 0.778, and
+one-vs-rest AUCs of 0.966 and 0.913 for jump and diffusion stress. The binary
+stress probability has an AUROC of 0.944, an AUPR of 0.874, and a Brier score
+of 0.050. Nine of ten major stress episodes are detected at a probability of
+at least 0.8, six alerts occur at or before the event start, and the
+predicted stress type matches the realized type on the day of maximum
+probability in all ten episodes. On a broad all-A-share index, the same
+framework attains a macro-F1 of 0.848, detects all ten episodes, and identifies
+the 2024 small-cap crisis on the event start date, which indicates that the
+typology is not specific to large caps.
+
+The attribution results clarify the division of labor among the feature
+blocks. The jump block accounts for about 38\% of the explanatory weight in
+both stress states and is the main discriminator between them. The roughness
+block contributes 3--10\% and is most useful as a refinement at the margin.
+The volatility block dominates the calm state and provides the backbone of
+the state definition. Diffusion stress remains harder to identify than jump
+stress: 34.5\% of diffusion-stress days are classified as calm, and the
+one-day-ahead diffusion AUC is lower than the jump AUC.
+
+These findings have three implications for stabilization policy. A real-time
+state probability can serve as a state-contingent trigger for tool activation,
+rather than a single volatility threshold; the attribution module can help
+diagnose whether a jump-oriented or a diffusion-oriented response is
+appropriate; and diffusion stress requires a lower alert threshold or a longer
+confirmation window, with an exit rule that is not based on headline
+volatility alone.
+
+The paper's scope defines a research agenda. The analysis is daily and single-
+market, and the state labels are constructed from realized variance and jump
+share; these choices set the boundaries of the present evidence. The agenda
+that follows is concrete: intraday data, cross-market panels, policy reaction
+functions, and a separate treatment of credibility and exit. The framework
+established here provides the state-contingent decision input on which
+activation, coordination, and exit rules can be built and tested.

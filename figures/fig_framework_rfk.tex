@@ -1,0 +1,93 @@
+% Research-flowchart-kit style: vertical design chain, English, Times New Roman.
+% Compile with xelatex.
+\documentclass[border=6pt]{standalone}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}[
+  BoldFont       = Times New Roman Bold,
+  ItalicFont     = Times New Roman Italic,
+  BoldItalicFont = Times New Roman Bold Italic]
+\usepackage{tikz}
+\usetikzlibrary{positioning, fit, arrows.meta, calc}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style    = {draw, thin, align=left, text width=150mm,
+                   inner sep=5pt, anchor=north},
+  shade/.style  = {box, fill=black!4},
+  policy/.style = {box, fill=black!8},
+  band/.style   = {draw, dashed, thin, align=left, text width=150mm,
+                   inner sep=5pt, anchor=north},
+  arr/.style    = {-{Latex[length=2.2mm,width=1.6mm]}, thin},
+  arrd/.style   = {-{Latex[length=2.2mm,width=1.6mm]}, thin, dashed},
+  lbl/.style    = {font=\scriptsize\itshape, fill=white, inner sep=1.6pt,
+                   align=left, anchor=west},
+]
+
+%% 1 data
+\node[box] (s1) at (0,0) {%
+\textbf{1.\quad Data}\\[1pt]
+CSI 300 daily OHLC, 2015--2026; 2{,}768 trading days.};
+
+%% 2 features
+\node[box] (s2) at ([yshift=-7mm]s1.south) {%
+\textbf{2.\quad Jump--rough features}\\[1pt]
+Volatility: RV, semivariance, skewness, kurtosis.
+Jump: share, counts, Hawkes branching.
+Roughness: \textit{H}, \textit{H} dispersion.};
+\draw[arr] (s1.south) -- node[lbl, xshift=2.5mm] {build}
+           (s2.north);
+
+%% 3 labels
+\node[shade] (s3) at ([yshift=-7mm]s2.south) {%
+\textbf{3.\quad Three-state labels}\\[1pt]
+Calm / jump / diffusion from trailing RV and jump-share quantiles.};
+\draw[arr] (s2.south) -- node[lbl, xshift=2.5mm] {define}
+           (s3.north);
+
+%% 4 classifier
+\node[shade] (s4) at ([yshift=-7mm]s3.south) {%
+\textbf{4.\quad Walk-forward classifier}\\[1pt]
+LightGBM multiclass; class-balanced; expanding window; one-year
+validation; five-day purge.};
+\draw[arr] (s3.south) -- node[lbl, xshift=2.5mm] {train}
+           (s4.north);
+
+%% 5 probabilities
+\node[shade] (s5) at ([yshift=-7mm]s4.south) {%
+\textbf{5.\quad State probabilities}\\[1pt]
+\textit{P}(calm), \textit{P}(jump), \textit{P}(diffusion); \textit{P}(stress) = \textit{P}(jump) + \textit{P}(diffusion).};
+\draw[arr] (s4.south) -- node[lbl, xshift=2.5mm] {predict}
+           (s5.north);
+
+%% 6 attribution
+\node[shade] (s6) at ([yshift=-7mm]s5.south) {%
+\textbf{6.\quad Attribution and validation}\\[1pt]
+SHAP by state; ablation and calibration; event-level timing.};
+\draw[arr] (s5.south) -- node[lbl, xshift=2.5mm] {explain}
+           (s6.north);
+
+%% 7 policy
+\node[policy] (s7) at ([yshift=-7mm]s6.south) {%
+\textbf{7.\quad Policy layer}\\[1pt]
+State-contingent tool activation; monitoring and communication; exit triggers.};
+\draw[arr] (s6.south) -- node[lbl, xshift=2.5mm] {map}
+           (s7.north);
+
+%% evaluation band
+\node[band] (band) at ([yshift=-7mm]s7.south) {%
+\textbf{Evaluation.}\quad Out-of-sample 2020--2026; block bootstrap and
+Diebold--Mariano tests.};
+\draw[arr] (s7.south) -- (band.north);
+
+%% retraining loop (left lane)
+\coordinate (laneL) at (-84mm,0);
+\coordinate (midL) at ($(s2.west)!0.5!(s4.west)$);
+\draw[arrd] (s4.west) -- (s4.west -| laneL) --
+            (s2.west -| laneL) -- (s2.west);
+\node[font=\scriptsize\itshape, rotate=90, align=center]
+  at ([xshift=-5mm]midL) {expanding-window retraining};
+
+\end{tikzpicture}
+\end{document}

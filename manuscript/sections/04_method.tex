@@ -1,0 +1,216 @@
+\section{Methodology}\label{sec:method}
+
+Figure~\ref{fig:framework} summarizes the pipeline. Feature construction draws
+the volatility, jump, and roughness variables from daily index data; a walk-
+forward LightGBM classifier maps them into three state probabilities; SHAP
+attributes those probabilities to feature blocks; and a final policy layer
+translates them into activation and exit conditions. The policy layer is
+discussed in Section~\ref{sec:discussion}; the empirical analysis focuses on
+identification, attribution, and validation.
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\includegraphics[width=150mm]{figures/fig_framework.pdf}
+\end{adjustwidth}
+\caption{Research framework. Stage 1 assembles daily CSI 300 data; stage 2
+constructs the jump--rough features; stage 3 defines the three states; stage 4
+trains the walk-forward LightGBM classifier; stage 5 produces state
+probabilities; stage 6 attributes and validates them; stage 7 maps them to the
+policy layer. The dashed loop denotes expanding-window retraining with a
+one-year validation block and a five-day purge; the dashed band reports the
+out-of-sample evaluation (2020--2026, block bootstrap and Diebold--Mariano
+tests).\label{fig:framework}}
+\end{figure}
+
+\subsection{Feature Construction}
+
+The feature set is organized in three blocks. All features are computed from
+daily data and are available at the close of day $t$. The full list is reported
+in Appendix Table~\ref{tab:features}.
+
+\subsubsection{Volatility Block}
+
+The volatility block summarizes the level, term structure, asymmetry, and
+tail behavior of realized variance. Let $r_t$ be the daily log return. We use
+the five-, twenty-, and sixty-day realized variances
+\begin{equation}
+RV^{(h)}_t = \sum_{j=0}^{h-1} r_{t-j}^2, \qquad h \in \{5,20,60\},
+\end{equation}
+and their annualized square roots,
+$\sigma^{(h)}_t = \sqrt{252\,RV^{(h)}_t/h}$. The ratios
+$RV^{(5)}/RV^{(20)}$ and $RV^{(20)}/RV^{(60)}$ capture the slope of the
+realized-variance term structure: a ratio above one indicates that recent
+volatility is rising relative to the longer-run level. Realized skewness and
+kurtosis over twenty days are
+\begin{equation}
+\mathrm{Skew}_{t} = \frac{\sqrt{20}\sum_{j=0}^{19} r_{t-j}^3}
+{\left(\sum_{j=0}^{19} r_{t-j}^2\right)^{3/2}},
+\qquad
+\mathrm{Kurt}_{t} = \frac{20\sum_{j=0}^{19} r_{t-j}^4}
+{\left(\sum_{j=0}^{19} r_{t-j}^2\right)^{2}} .
+\end{equation}
+The downside-to-upside variance ratio is the sum of squared negative returns
+divided by the sum of squared positive returns over twenty days. Volatility-
+of-volatility is the standard deviation of the five-day realized variance
+divided by its mean over the same twenty-day window. We also use a range-based
+daily variance (Garman--Klass) and the daily return itself.
+
+\subsubsection{Jump Block}
+
+The jump block measures the frequency, size, and direction of large moves. The
+jump indicator $J_t$ is defined in Equation~\eqref{eq:jump}. We use two
+thresholds, 2.5 and 4.0 rolling standard deviations, to separate ordinary
+large moves from tail events. The jump share $JS_t$ is defined in Equation
+\eqref{eq:jumpshare}. The jump count is the number of jump days in the past
+twenty and sixty days, and the tail-jump count uses the 4.0-standard-
+deviation threshold. The maximum absolute return over twenty days measures
+the largest single-day move. The signed jump share,
+\begin{equation}
+SJS_t = \frac{\sum_{j=0}^{19} r_{t-j}^2\,\mathrm{sign}(r_{t-j})\,J_{t-j}}
+{RV^{(20)}_t},
+\end{equation}
+distinguishes positive from negative jump dominance. A negative value
+indicates that the jump component is concentrated in down moves.
+
+\subsubsection{Roughness and Clustering Block}
+
+The roughness block captures the persistence of volatility and the clustering
+of jumps. Let $x_t = \log(RV^{GK}_t + 10^{-12})$, where $RV^{GK}_t$ is the
+Garman--Klass range-based variance. For $q \in \{1,2\}$ and lags
+$h \in \{1,2,3,5,8,13,21\}$, define the log-moment
+\begin{equation}
+m_q(h) = \frac{1}{W}\sum_{s=t-W+1}^{t}
+\left|x_{s+h}-x_s\right|^q,
+\end{equation}
+where $W=252$ is the rolling window. The scaling relation
+$\log m_q(h) = \zeta_q + qH\log h$ implies that the slope of $\log m_q(h)$ on
+$\log h$, divided by $q$, estimates the Hurst exponent $H$. We compute $H_1$
+and $H_2$ for the two moments and use their average as the roughness feature;
+their dispersion, $H_{\mathrm{std}}$, measures the stability of the estimate
+across moments. A smaller $H$ indicates rougher volatility and faster
+power-law decay of shocks. The window uses at least sixty observations, so the
+feature is available from the second half of 2015.
+
+The clustering block is based on a univariate Hawkes process with an
+exponential kernel. The conditional intensity is
+\begin{equation}
+\lambda(t) = \mu + \sum_{t_i < t} \alpha e^{-\beta (t-t_i)},
+\label{eq:hawkes}
+\end{equation}
+where $t_i$ are the jump dates, $\mu$ is the baseline intensity, $\alpha$ is
+the jump-induced excitation, and $\beta$ is the decay rate. For a window of
+length $T$ with event times $t_1,\dots,t_n$, the log-likelihood is
+\begin{equation}
+\ell(\mu,\alpha,\beta) =
+\sum_{i=1}^{n}\log\left(\mu+\alpha A_i\right)
+-\mu T
+-\frac{\alpha}{\beta}\sum_{i=1}^{n}
+\left(1-e^{-\beta(T-t_i)}\right),
+\label{eq:hawkesll}
+\end{equation}
+where $A_i=\sum_{j<i}e^{-\beta(t_i-t_j)}$ is computed recursively. We maximize
+Equation~\eqref{eq:hawkesll} over a rolling 252-day window with at least five
+events, subject to $\mu>0$, $\alpha>0$, and $\alpha<\beta$. The branching
+ratio $\alpha/\beta$ is the expected number of secondary jumps per primary
+jump; a value close to one indicates a near-critical, self-exciting market.
+The baseline intensity $\mu$ and the half-life $\ln 2/\beta$ are used as
+additional features. The estimates are updated every five trading days and
+forward-filled between updates to reduce computational cost.
+
+\subsection{Three-State Classifier}
+
+The classifier is a LightGBM gradient-boosted tree ensemble with a multiclass
+objective \citep{ke2017lightgbm}. LightGBM is well suited to the problem for
+three reasons. It handles non-linear interactions and collinear predictors,
+which are pervasive in volatility data; it is robust to irrelevant features,
+which matters because the feature set is deliberately broad; and its
+histogram-based splitting and leaf-wise growth are computationally efficient
+for a walk-forward design with repeated re-estimation. The model uses 300
+trees, a maximum depth of three, seven leaves, a learning rate of 0.03, a
+minimum of fifty observations per leaf, row subsampling of 0.8, column
+subsampling of 0.6, and an L2 penalty of 5.0. Class-balanced sample weights
+compensate for the dominance of calm days. The hyperparameters are fixed
+before the out-of-sample evaluation and are not tuned on the test years.
+Early stopping uses the validation multi-class log-loss with a patience of
+sixty rounds.
+
+The output is a probability vector
+$\left(P(\text{calm}),P(\text{jump}),P(\text{diffusion})\right)$ for each
+trading day. The stress probability is
+\begin{equation}
+P_t(\text{stress}) = P_t(\text{jump}) + P_t(\text{diffusion}).
+\end{equation}
+The predicted state is the class with the highest probability.
+
+\subsection{Walk-Forward Design}
+
+The model is evaluated in an expanding-window walk-forward design. The test
+years are 2020 to 2026. For a test year $Y$, the training pool contains all
+observations before 1 January of year $Y$. The validation block is the last
+252 trading days of the training pool. If any state has fewer than five
+observations in the validation block---a situation that arises in the calm
+year 2023---the block is extended backward in 63-day increments, up to a
+maximum of 504 days. The fit block contains the observations before the
+validation block, minus a five-day purge. The last five days of the validation
+block are also purged, so that no validation label uses returns from the test
+year. The test year is never used for fitting, early stopping, threshold
+selection, or hyperparameter choice.
+
+This design has three advantages. It mimics the information set of a real-time
+monitor, which must be estimated on past data only. It provides a clean
+separation between fit, validation, and test blocks. And it accommodates the
+changing composition of states: the diffusion-stress class first appears in
+2018, so the first test year is 2020, by which time the training pool contains
+all three classes.
+
+\subsection{Evaluation Metrics}
+
+The main metrics are macro-F1, balanced accuracy, and one-vs-rest AUC.
+Macro-F1 is the unweighted average of the F1 scores of the three classes; it
+gives the two stress classes the same weight as the calm class. Balanced
+accuracy is the unweighted average of the three class-specific recalls. The
+one-vs-rest AUC measures the ability of each class probability to rank the
+corresponding state. We also report accuracy, multi-class log-loss, the
+confusion matrix, and per-class precision and recall. For the binary stress
+probability, we report AUROC, AUPR, the Brier score, and a calibration curve.
+The AUPR is particularly informative because stress days are a minority of
+the sample.
+
+Event-level validation uses ten episodes. For each episode, the window starts
+five trading days before the event and ends at the event end. We record the
+maximum stress probability, the first day on which the probability reaches
+0.8, the predicted state at the maximum, and the realized state on that day.
+A negative first-alert offset indicates that the model alerted before the
+event start. The 0.8 threshold is a policy-alert convention, not an estimated
+parameter; Section~\ref{sec:results} reports the full probability path for the
+main episodes.
+
+\subsection{Attribution}
+
+SHAP values decompose each state probability into additive feature
+contributions \citep{lundberg2017unified}. For a multiclass model, the
+explainer returns one contribution matrix per class. We compute the mean
+absolute SHAP value of each feature within each class and aggregate the
+feature-level values into the three blocks (volatility, jump, roughness). The
+group shares answer a simple question: which block drives the identification
+of each state? They describe how the model uses each feature, not a causal effect.
+
+\subsection{Benchmarks and Robustness}
+
+We compare the classifier with three benchmarks: a multinomial logit on a
+small feature set, a random forest, and an equal-weight ensemble of the
+logit, forest, and LightGBM probabilities. We also estimate logit benchmarks
+with (i) realized variance only, (ii) realized variance and QVIX, (iii)
+realized variance, QVIX, and jump share, and (iv) the same set plus the
+roughness exponent. These benchmarks isolate the incremental contribution of
+the jump and roughness blocks.
+
+Four robustness exercises are reported. We vary the state-definition
+thresholds; remove each feature block and re-estimate the full walk-forward
+model; estimate a definition-free specification that removes the five-day
+realized variance, the jump share, jump counts, jump indicators, and the five-
+day realized-volatility ratio, leaving the classifier to recover the state
+from correlated jump--rough signals; and estimate a one-day-ahead model in
+which features at day $t$ predict the state at $t+1$, which quantifies how far
+the real-time signal extends beyond the contemporaneous close.

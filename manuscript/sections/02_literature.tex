@@ -1,0 +1,131 @@
+\section{Related Literature}\label{sec:literature}
+
+\subsection{Measuring Extreme Volatility and Jumps}
+
+The modern measurement of volatility starts from realized variance, the sum of
+squared intraday returns \citep{andersen2003modeling}. Realized variance is a
+model-free estimate of the quadratic variation of the log price and remains
+the benchmark against which other risk measures are evaluated. Its main
+limitation is that it aggregates continuous and discontinuous price moves.
+Bipower variation separates the two components asymptotically
+\citep{barndorff2004power,barndorff2006econometrics}, and the resulting
+jump-robust estimator has become the basis of the HAR-RV-J family of
+forecasting models \citep{andersen2007roughing,corsi2009simple}. Jump tests
+based on standardized returns provide an alternative route, identifying
+individual return observations that are too large to be consistent with a
+continuous diffusion \citep{lee2008jumps}.
+
+Option-implied measures add forward-looking information. The VIX is a
+model-free estimate of the risk-neutral expected variance over the next 30
+days, and it typically rises before and during stress \citep{cboe2019vix}. The
+variance risk premium, the difference between implied and realized variance,
+predicts aggregate returns and reflects investors' willingness to pay for
+protection \citep{bollerslev2009expected,drechsler2011what}. China's QVIX
+indices apply the same methodology to SSE 50ETF, CSI 300ETF, and CSI 500ETF
+options, and they are available at the daily frequency. Implied volatility is
+informative about the level of stress, but it is silent about whether the
+stress is jump-driven or diffusion-driven; a jump and a persistent diffusive
+episode can produce similar VIX levels.
+
+Composite stress indices aggregate several market segments into a single
+summary. The CISS combines money, bond, equity, and foreign-exchange markets
+\citep{hollo2012ciss}, and national financial-stress indices follow similar
+logic \citep{illing2006measuring}. These indices are useful for dating stress
+episodes and for cross-country comparison, but their aggregation weights are
+typically fixed or estimated on the full sample, and they do not provide a
+real-time decomposition of the generating mechanism.
+
+\subsection{Rough Volatility and Jump Clustering}
+
+The rough-volatility literature documents that the logarithm of realized
+variance behaves like a fractional Brownian motion with a Hurst exponent
+around 0.1 \citep{gatheral2018volatility}. The empirical regularity is
+striking because it implies that volatility shocks decay as a power law
+rather than exponentially, so a shock today has a long shadow. Rough
+volatility models have been extended to option pricing
+\citep{bayer2016pricing}, and the literature continues to debate whether the
+estimated roughness is a genuine property of the volatility process or an
+artefact of microstructure noise and estimation error \citep{cont2022rough}.
+For the purpose of state identification, the debate is less important than the
+practical implication: the roughness exponent summarizes how quickly
+volatility mean-reverts, and it can therefore help distinguish a transient
+jump spike from a slowly decaying diffusion regime.
+
+A parallel literature models the clustering of jumps with self-exciting point
+processes. In a Hawkes model, the arrival intensity increases after each event
+and decays exponentially, so a single jump raises the probability of further
+jumps \citep{hawkes1971spectra}. Hawkes models have been applied to
+high-frequency order flow, volatility, and credit events
+\citep{bacry2013modelling,bacry2015hawkes}, and estimates of the branching
+ratio---the expected number of offspring per event---are used as a measure of
+market reflexivity \citep{hardiman2013critical}. A branching ratio close to
+one indicates a near-critical market in which shocks propagate through
+self-excitation. This is precisely the type of dynamics that a jump-driven
+stress episode exhibits, and it motivates the use of Hawkes estimates as a
+feature in our classifier.
+
+The two literatures are complementary but rarely combined. Roughness captures
+the persistence of the volatility state; Hawkes captures the clustering of
+discrete events. A classifier that uses both can, in principle, separate a
+short-lived jump cluster from a persistent diffusive episode. Our paper
+implements this combination and quantifies the incremental contribution of
+each block.
+
+\subsection{Machine Learning for Stress Identification}
+
+Machine-learning methods have become standard in empirical asset pricing and
+risk prediction. Tree ensembles such as random forests and gradient boosting
+capture non-linear interactions and are robust to irrelevant features
+\citep{breiman2001random,friedman2001greedy,chen2016xgboost,ke2017lightgbm}.
+Applications to return prediction and factor selection report substantial
+gains over linear benchmarks \citep{gu2020empirical}. In stress prediction,
+the literature has used logistic regression, support vector machines, and
+tree ensembles to forecast crises, recessions, and volatility spikes. The
+common design is a binary label, a set of macro-financial predictors, and an
+out-of-sample evaluation.
+
+Three issues remain. Binary labels conflate heterogeneous events, so a model
+that predicts ``stress'' well may still be uninformative about the type of
+stress and the appropriate policy response; studies often optimize overall
+accuracy or AUC, which can mask poor performance on the minority stress class;
+and black-box predictions are difficult to reconcile with the institutional
+detail that policy decisions require. We address these issues with a three-
+state label, class-specific metrics, and SHAP attribution
+\citep{lundberg2017unified}. The regime-switching literature provides a
+related motivation: financial markets alternate between persistent regimes
+\citep{hamilton1989new,ang2012regime}, and a classifier that recognizes the
+current regime can be more useful than a point forecast of returns.
+
+\subsection{State-Contingent Policy and Market Failure Types}
+
+The policy literature emphasizes that stabilization tools are not
+interchangeable. Bagehot's classic prescription---lend freely at a penalty
+rate against good collateral---targets liquidity shortages
+\citep{bagehot1873lombard}. Modern treatments distinguish funding-liquidity
+spirals from market-liquidity spirals \citep{brunnermeier2009market}, limits
+of arbitrage and fire sales \citep{shleifer1997limits}, and adverse selection
+in securities markets \citep{kyle1985continuous}. The financial-instability
+hypothesis links leverage and asset-price dynamics \citep{minsky1992financial},
+and the policy-response literature emphasizes the trade-off between
+stabilization and moral hazard \citep{bernanke2009financial}.
+
+China's 2015 experience illustrates the interaction between leverage and
+stabilization. Account-level evidence shows that margin investors sold
+holdings as leverage approached its limit, amplifying the crash
+\citep{bian2018leverage}. Government purchases through state-linked
+institutions reduced volatility but also reduced price informativeness
+\citep{dang2024government}, which highlights the cost dimension of
+intervention. These studies focus on the effects of specific tools; they do
+not provide a real-time classification of the stress state that precedes tool
+choice. Our framework is designed to fill that measurement gap.
+
+\subsection{Research Gap}
+
+The literature leaves three questions open: can extreme volatility states be
+separated into jump-driven and diffusion-driven types in real time, using
+information available at the daily close; do jump and roughness features add
+discriminatory power beyond realized variance and implied volatility; and does
+a state classifier provide useful episode-level timing, or does it add
+information beyond a volatility threshold? This paper addresses these
+questions with a reproducible typology, a compact feature set, a walk-forward
+evaluation, and an event-level validation.

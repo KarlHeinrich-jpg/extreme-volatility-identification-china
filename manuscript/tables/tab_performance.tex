@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Out-of-sample performance of the three-state classifier, 2020--2026. All models are trained on expanding windows with a one-year validation block and a five-day purge. Metrics pool the seven test years.}
+\label{tab:performance}
+\begin{tabular}{lccccccc}
+\toprule
+Model & Macro-F1 & Bal. acc. & Acc. & F1-J & F1-D & AUC-J & AUC-D \\
+\midrule
+LightGBM & 0.803 & 0.778 & 0.927 & 0.827 & 0.618 & 0.966 & 0.913 \\
+Random forest & 0.761 & 0.732 & 0.915 & 0.788 & 0.537 & 0.977 & 0.913 \\
+Multinomial logit & 0.763 & 0.759 & 0.892 & 0.769 & 0.583 & 0.973 & 0.903 \\
+Equal-weight ensemble & 0.787 & 0.756 & 0.923 & 0.827 & 0.573 & 0.986 & 0.938 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}{\footnotesize Macro-F1 averages the three class-specific F1 scores. Balanced accuracy averages the three class-specific recalls. AUC is one-vs-rest.}
+\end{table}

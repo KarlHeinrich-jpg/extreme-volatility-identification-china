@@ -1,0 +1,113 @@
+\section{Introduction}
+
+China's capital market has repeatedly moved from calm to extreme volatility
+within days. The 2015 crash, the 2018 trade-war sell-off, the 2020 pandemic
+shock, the 2022 lockdown and October sell-offs, the 2024 small-cap crisis and
+policy rally, and the 2025 tariff shock all combined large index moves,
+abrupt liquidity withdrawals, and rapid shifts in option-implied volatility.
+Each episode prompted a different mix of stabilization measures: state-linked
+purchases, liquidity support, restrictions on securities lending, adjustments
+to margin requirements, and official communication. The policy debate has
+therefore moved beyond whether to intervene toward two operational questions:
+\emph{when} to activate a tool, and \emph{which} tool fits the type of stress
+that is unfolding.
+
+These questions require a real-time measurement of the stress state rather
+than a binary crisis indicator. An extreme volatility state is not a single
+object. Some episodes are dominated by jumps: large, discrete price moves
+concentrated in a few trading days, often accompanied by clustered
+announcements and forced deleveraging. Other episodes are dominated by
+diffusion: volatility remains elevated for weeks without a dominant jump
+component, as positions are unwound and liquidity is rebuilt. The two states
+have different persistence, different cross-sectional footprints, and
+different policy implications. A jump-driven episode may call for circuit
+breakers, liquidity backstops, or coordinated communication to stop a
+self-reinforcing price spiral. A diffusion-driven episode may call for
+sustained liquidity provision, margin relief, and expectation guidance.
+Treating both as ``high volatility'' obscures the diagnosis and may produce
+poorly timed exits.
+
+Existing measurement practice is largely level-based. Realized variance,
+bipower variation, and related estimators summarize the second moment of
+returns and are now standard tools for risk monitoring
+\citep{andersen2003modeling,barndorff2006econometrics}. Option-implied
+volatility indices such as the VIX and the Chinese QVIX add forward-looking
+information \citep{cboe2019vix,bollerslev2009expected}, and composite
+financial-stress indices aggregate several market segments into a single
+index \citep{hollo2012ciss,illing2006measuring}. These measures are effective
+at dating stress, but they do not separate the generating mechanism. A high
+realized variance can arise from a few jumps or from persistent diffusive
+turbulence, and the same level of the VIX can accompany very different market
+dynamics. Machine-learning early-warning studies have improved prediction of
+binary stress events \citep{gu2020empirical}, yet most treat the event as
+homogeneous and optimize a single accuracy metric.
+
+Two literatures offer complementary ingredients for a richer state
+description. Jump measurement supplies the discrete-event dimension: bipower variation and jump tests identify
+discontinuous components in high-frequency returns
+\citep{barndorff2004power,lee2008jumps,andersen2007roughing}, and Hawkes
+processes capture the self-exciting clustering of jumps
+\citep{hawkes1971spectra,bacry2015hawkes,hardiman2013critical}. Rough-volatility measurement supplies the persistence dimension: volatility trajectories display a Hurst
+exponent well below one half, and log-moment scaling of realized variance
+provides a simple estimate of this roughness \citep{gatheral2018volatility,
+bayer2016pricing,cont2022rough}. Roughness is not merely a statistical
+curiosity: it governs the persistence of volatility shocks and the shape of
+the term structure, and it may help distinguish a short-lived jump spike from
+a slowly decaying diffusion regime. Despite their complementarity, jump and
+roughness measures are rarely combined in a real-time state classifier, and
+their relative contribution to stress identification has not been quantified.
+
+This paper fills that gap. We develop a three-state identification framework
+for China's capital market and evaluate it out of sample from 2020 to 2026.
+The states are calm, jump-driven stress, and diffusion-driven stress. They are
+defined from the trailing distribution of five-day realized variance and the
+jump share of realized variance, so the classification is reproducible and
+does not rely on ex post narrative labels. The feature set contains 29
+variables in three blocks: a volatility block (realized variance at several
+horizons, semivariance, realized skewness and kurtosis, and volatility-of-
+volatility), a jump block (jump indicators, jump share, jump counts, signed
+jumps, and maximum absolute returns), and a roughness block (the log-moment
+Hurst exponent, its dispersion across scaling moments, and Hawkes branching
+ratios and half-lives). A LightGBM multiclass classifier maps the features
+into state probabilities. The model is trained in an expanding-window
+walk-forward design with a one-year validation block, a five-day purge, and
+class-balanced weights. We evaluate the classifier with macro-F1, balanced
+accuracy, per-class AUC, confusion matrices, calibration, and episode-level
+timing. SHAP values decompose the state probabilities into feature
+contributions.
+
+The paper makes four contributions. At its core is a reproducible three-state
+typology that separates jump-driven from diffusion-driven extreme volatility
+and documents their different empirical signatures. The typology is
+operationalized by a compact jump--rough feature set that identifies the state
+out of sample with a macro-F1 of 0.803 and balanced accuracy of 0.778, with
+the jump block providing the main discrimination between the two stress types.
+The signal also extends forward: the one-day-ahead classifier retains one-vs-
+rest AUCs of 0.921 and 0.874, so the state probabilities continue to rank jump
+and diffusion risk one day ahead. At the episode level, nine of ten major
+stress episodes are detected at a probability of at least 0.8, six alerts
+occur at or before the event start, and the predicted stress type matches the
+realized type on the day of maximum stress probability in all ten episodes.
+
+The findings have a direct policy interpretation. The paper addresses the
+identification layer of a policy problem with three layers---identification,
+activation and coordination, and exit---and supplies a state-contingent decision input: a
+real-time state probability that tells the policymaker which stress regime is
+unfolding and how confident that reading is, so that instrument choice,
+activation timing, and exit conditions can be conditioned on an observable
+state rather than on a headline volatility level. The attribution module
+further helps diagnose whether a jump-oriented or a diffusion-oriented
+response is appropriate. The distinction matters for exit design as well:
+jump-driven episodes tend to be shorter and more clustered, whereas diffusion-
+driven episodes last longer and are more likely to be misclassified as calm,
+so an exit rule calibrated on average volatility may withdraw support too
+early in the latter case.
+
+The remainder of the paper is organized as follows.
+Section~\ref{sec:literature} reviews the related literature.
+Section~\ref{sec:data} describes the data and the state typology.
+Section~\ref{sec:method} presents the feature construction, the classifier,
+and the evaluation design. Section~\ref{sec:results} reports the empirical
+results, including attribution, ablation, robustness, and event validation.
+Section~\ref{sec:discussion} discusses implications and scope conditions, and
+Section~\ref{sec:conclusion} concludes.

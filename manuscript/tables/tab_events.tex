@@ -1,0 +1,25 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Event-level validation. The window starts five trading days before the episode and ends at the episode end. ``First alert'' is the first day with $P(\mathrm{stress})\geq 0.8$; negative values indicate a lead.}
+\label{tab:events}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+Episode & Start & Max $P$ & Alert & Pred. type & Real. type & Detected \\
+\midrule
+2020 COVID-19 shock & 2020-01-23 & 0.981 & +1 & Jump stress & Jump stress & Yes \\
+2020 global sell-off & 2020-03-09 & 0.976 & -5 & Diffusion stress & Diffusion stress & Yes \\
+2022 Shanghai lockdown & 2022-03-07 & 0.998 & 0 & Jump stress & Jump stress & Yes \\
+2022 October sell-off & 2022-10-10 & 0.989 & +4 & Jump stress & Jump stress & Yes \\
+2024 small-cap crisis & 2024-01-22 & 0.991 & +11 & Jump stress & Jump stress & Yes \\
+2024 policy rally & 2024-09-24 & 0.999 & 0 & Jump stress & Jump stress & Yes \\
+2025 tariff shock & 2025-04-07 & 0.973 & 0 & Jump stress & Jump stress & Yes \\
+2026 Q1 stress & 2026-03-23 & 0.987 & 0 & Jump stress & Jump stress & Yes \\
+2026 Q3 stress & 2026-07-17 & 0.982 & -5 & Jump stress & Jump stress & Yes \\
+2026 Q4 stress & 2026-10-08 & 0.602 & -- & Diffusion stress & Diffusion stress & No \\
+\bottomrule
+\end{tabular}
+}
+\par\vspace{2pt}{\footnotesize Detected is defined as a maximum stress probability of at least 0.8 within the episode window. The predicted and realized types are recorded on the day of the maximum stress probability.}
+\end{table}

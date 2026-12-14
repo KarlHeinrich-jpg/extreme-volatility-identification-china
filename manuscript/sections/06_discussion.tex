@@ -1,0 +1,167 @@
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Why Jump Features Dominate}
+
+The most robust result of the paper is that the jump block carries about 38\%
+of the explanatory weight in both stress states and is the main source of
+discrimination between them. This is intuitive once the economics of the two
+states is made explicit. A jump-driven episode is a coordination failure in
+which large price moves, margin calls, and forced sales reinforce each other.
+The jump share rises because a small number of days account for a large
+fraction of realized variance; the jump count rises because the moves cluster;
+realized skewness turns negative because the largest moves are down; and the
+Hawkes branching ratio rises because each jump raises the probability of the
+next. These are not independent symptoms. They are different projections of
+the same self-exciting process.
+
+A diffusion-driven episode is a slower coordination failure. Leverage is
+unwound over weeks, liquidity is withdrawn gradually, and volatility remains
+elevated without a dominant jump. The jump share is low by construction, and
+the realized skewness is close to zero. The volatility level is high, but the
+term structure is flatter than in a jump episode. The ratio
+$RV^{(20)}/RV^{(60)}$ captures this difference: in jump stress, short-horizon
+variance rises relative to the longer-run level (mean ratio 0.545), whereas in
+diffusion stress the ratio is essentially the same as in calm periods (0.305
+versus 0.304). The classifier uses this ratio as its second-most important
+jump-stress feature precisely because it separates a transient spike from a
+persistent elevation.
+
+The roughness block plays a smaller but non-trivial role. The level of $H$ is
+higher in both stress states than in calm periods, but it does not separate
+jump from diffusion stress. The dispersion of $H$ across scaling moments is
+more useful: it enters the top group for jump stress, where the path is
+dominated by a few large moves and the scaling estimate is less stable. The
+ablation shows that removing the roughness block lowers the diffusion AUC
+from 0.913 to 0.905 and the diffusion F1 from 0.618 to 0.603. The effect is
+modest, but it is consistent across specifications. Roughness is best
+interpreted as a refinement that helps at the margin, not as a substitute for
+jump information.
+
+This division of labor has a methodological implication. Studies that use a
+single volatility series---realized variance, VIX, or a composite stress
+index---compress the jump and diffusion dimensions into one number. The
+compression is harmless for dating stress but costly for diagnosis. A
+jump-driven episode and a diffusion-driven episode can have the same VIX
+level and very different policy requirements. A feature set that preserves
+the jump share, the variance ratio, and the clustering intensity retains the
+information that the compression discards.
+
+\subsection{The Difficulty of Diffusion Stress}
+
+Diffusion stress is the harder identification problem. The classifier recovers
+57.8\% of diffusion-stress days, and 34.5\% are misclassified as calm. The
+one-day-ahead diffusion AUC (0.874) is lower than the jump AUC (0.921). The
+2026 Q4 episode illustrates the consequence: the model's diffusion
+probability rises to about 0.6, which is informative but below the 0.8 alert
+threshold.
+
+Three factors explain the difficulty. Diffusion stress is defined by the
+absence of a dominant jump component, so the most discriminative features are,
+by construction, less active. The state is also short-lived on average (3.8
+days), which limits the amount of within-state data available for learning.
+The boundary between diffusion stress and a calm period with moderately
+elevated volatility is fuzzy: a 25\% annualized volatility is high relative to
+the calm-state mean of 14\%, but it is not a dramatic outlier. The classifier
+must distinguish a genuine regime shift from ordinary volatility fluctuations,
+and the daily data provide only a limited signal.
+
+The policy implication is that diffusion stress should not be monitored with a
+single high-confidence threshold. A lower threshold, a longer confirmation
+window, or a separate diffusion-stress model with additional liquidity and
+microstructure features may be more appropriate. The cross-market dimension is
+also important: the 2024 small-cap crisis was a diffusion/liquidity event for
+small-cap indices, but the CSI 300 model saw only a moderate stress signal.
+A panel of indices, or a cross-sectional dispersion measure, would improve the
+coverage of such episodes.
+
+\subsection{Policy Implications}
+
+The framework supplies the state-contingent decision input for stabilization
+policy. The state probabilities identify which regime is unfolding and how
+confident the reading is; the mapping from states to tools is the natural next
+step and is taken up in the research agenda in Section~\ref{sec:future}. The state
+distinction has clear implications for the sequencing and design of policy.
+
+In a jump-stress state, the immediate problem is a self-reinforcing price
+spiral. The Hawkes branching ratio is high, the jump share is high, and the
+realized skewness is negative. The relevant tools are those that interrupt
+the spiral: liquidity backstops, circuit breakers or trading halts, temporary
+restrictions on short selling or securities lending, and coordinated
+communication to anchor expectations. The 2015 Chinese experience illustrates
+both the potential and the cost of such tools: state-linked purchases reduced
+volatility but also reduced price informativeness
+\citep{dang2024government}, and margin-driven fire sales amplified the crash
+\citep{bian2018leverage}. A real-time jump-stress probability can help time
+the activation of liquidity tools and reduce the risk of acting after the
+spiral has already exhausted itself.
+
+In a diffusion-stress state, the problem is a persistent withdrawal of
+liquidity and a slow unwind of leverage. The jump share is low, the variance
+ratio is flat, and the state lasts longer than a jump episode on average. The
+relevant tools are those that support market functioning over a longer
+horizon: sustained liquidity provision, margin relief, asset-purchase
+programs with clear communication, and expectation guidance. The exit
+problem is also more acute. A rule that withdraws support when volatility
+falls below a threshold may exit too early, because diffusion stress can
+persist at moderate volatility levels. A state-contingent exit rule should
+require both a decline in the stress probability and a normalization of the
+diffusion component, not just a decline in the headline volatility index.
+
+The credibility dimension links the two states. A policy that repeatedly
+announces a tool and then withdraws it before the state normalizes can weaken
+the expectation channel. The rules-versus-discretion literature emphasizes
+that predictable rules can anchor expectations and reduce the time-
+inconsistency problem \citep{kydland1977rules}, while the credibility
+literature shows that the market's belief about the policymaker's type affects
+the cost of stabilization \citep{drazen1994credibility}. A transparent state classification can support credibility by making the
+activation and exit conditions observable. The state variable developed here
+is the input that a credibility model needs: it makes the policy's
+conditioning state observable to the market, which opens a testable credibility mechanism.
+
+\subsection{Scope Conditions}
+
+Five scope conditions frame the interpretation of the results. The analysis
+uses daily data because public intraday index histories for China do not cover
+the full 2015--2026 period; realized variance is proxied by daily squared
+returns and range-based estimators, and the state definition is a daily-close
+object. This matches the cadence of policy decisions, though a 5-minute
+implementation would sharpen the separation of jumps from continuous
+volatility, especially for diffusion stress.
+
+The state labels are constructed from realized variance and jump share, so
+they are not exogenous. The definition-free specification shows how much of
+the state is recoverable without the direct variables, still attaining a
+macro-F1 of 0.599 and a diffusion AUC of 0.827; the one-day-ahead
+specification attains AUCs of 0.921 and 0.874. Together they support the
+identifiability of the typology from a broader jump--rough information set.
+
+The sample is specific to China and to the 2015--2026 period. Price limits,
+T+1 settlement, margin trading, state-linked purchases, and the QVIX options
+market shape both the state dynamics and the feature distributions. The
+framework is portable, but the thresholds and feature weights are market-
+specific and would be re-estimated elsewhere.
+
+The event-level validation establishes timing and type alignment, not the
+causal effect of an intervention at those times; estimating that effect
+requires an intervention dataset, an identification strategy, and a
+counterfactual model, for which the state classifier supplies the conditioning
+variable. Finally, the 2023 test year contains only two stress days, and the
+classifier predicts calm throughout. This reflects the difficulty of
+identifying isolated stress days in an otherwise calm regime; a longer
+confirmation window or a cost-sensitive threshold would trade earlier
+detection for fewer false alarms.
+
+\subsection{Future Research}\label{sec:future}
+
+Four extensions follow naturally. A 5-minute implementation would replace the
+daily jump proxy with a formal bipower-variation decomposition and would allow
+a sharper separation of jump and diffusion states; the methodology is already
+available, and the constraint is data coverage. A cross-market panel---CSI
+300, CSI 1000, ChiNext, and the ETF options market---would improve the
+coverage of small-cap and liquidity-driven episodes. A policy reaction
+function could use the state probabilities as regressors to estimate when and
+how tools are activated, and a counterfactual analysis could evaluate
+alternative activation rules. The exit problem deserves a separate treatment:
+the state probabilities can be combined with a credibility measure and a
+market-functioning index to design and test exit rules. These extensions form
+a broader research agenda on state-contingent stabilization policy.

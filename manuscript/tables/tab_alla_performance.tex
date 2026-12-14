@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Broad-market comparison of the three-state classifier (LightGBM, pooled 2020--2026). The all-A-share market is the Guozheng A index (sz399317). The binary columns report the stress probability $P(\mathrm{jump})+P(\mathrm{diffusion})$.}
+\label{tab:alla_performance}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+Market & Macro-F1 & Bal. acc. & Acc. & F1-J & F1-D & AUC-J & AUC-D & AUPR & Brier \\
+\midrule
+CSI 300 & 0.803 & 0.778 & 0.927 & 0.827 & 0.618 & 0.966 & 0.913 & 0.874 & 0.050 \\
+All A-share & 0.848 & 0.799 & 0.932 & 0.865 & 0.718 & 0.979 & 0.910 & 0.924 & 0.048 \\
+\bottomrule
+\end{tabular}
+}
+\par\vspace{2pt}{\footnotesize F1-J and F1-D are the F1 scores for jump and diffusion stress; AUC is one-vs-rest. AUPR and Brier refer to the binary stress probability.}
+\end{table}

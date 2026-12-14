@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Robustness to the state-definition thresholds.}
+\label{tab:robust}
+\begin{tabular}{cccccccc}
+\toprule
+RV q & Jump q & Macro-F1 & Bal. acc. & F1-J & F1-D & AUC-J & AUC-D \\
+\midrule
+0.75 & 0.50 & 0.880 & 0.846 & 0.873 & 0.807 & 0.984 & 0.959 \\
+0.80 & 0.50 & 0.848 & 0.812 & 0.888 & 0.691 & 0.973 & 0.907 \\
+0.80 & 0.60 & 0.803 & 0.778 & 0.827 & 0.618 & 0.966 & 0.913 \\
+0.85 & 0.60 & 0.787 & 0.767 & 0.789 & 0.600 & 0.974 & 0.924 \\
+0.90 & 0.60 & 0.576 & 0.555 & 0.757 & 0.000 & 0.965 & 0.672 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}{\footnotesize The baseline used in the paper is the 0.80 RV quantile and the 0.60 jump-share quantile. The 0.90/0.60 definition leaves too few diffusion-stress days for stable estimation.}
+\end{table}

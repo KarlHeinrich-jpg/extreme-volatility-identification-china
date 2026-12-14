@@ -1,0 +1,369 @@
+\section{Results}\label{sec:results}
+
+\subsection{Overall Performance}
+
+Table~\ref{tab:performance} reports the pooled out-of-sample performance for
+2020--2026. The LightGBM classifier attains a macro-F1 of 0.803, balanced
+accuracy of 0.778, and overall accuracy of 0.927. The class-specific F1 is
+0.827 for jump stress and 0.618 for diffusion stress. The one-vs-rest AUC is
+0.966 for jump stress and 0.913 for diffusion stress, and 0.951 for calm
+days. The random forest and the multinomial logit are close competitors on
+some dimensions---the logit has a slightly higher balanced accuracy (0.759)
+and the forest a similar diffusion AUC (0.913)---but neither matches the
+LightGBM's combination of macro-F1 and diffusion-stress F1. The equal-weight
+ensemble has the highest per-class AUCs (0.986 and 0.938) but a lower
+macro-F1 (0.787) because averaging shifts the operating point toward the
+majority class.
+
+The binary stress probability,
+$P_t(\text{stress})=P_t(\text{jump})+P_t(\text{diffusion})$, has an AUROC of
+0.944, an AUPR of 0.874, and a Brier score of 0.050. The base rate of stress
+days in the out-of-sample period is 18.6\%, so the AUPR is almost five times
+the base rate. Figure~\ref{fig:calibration} shows that the calibration curve
+is close to the 45-degree line: the highest decile has a mean predicted
+probability of 0.97 and an observed stress frequency of 0.96. The model is
+therefore not only a ranking device; its probabilities can be interpreted as
+frequencies for policy thresholds.
+
+\input{tables/tab_performance}
+
+\subsection{Per-Year Performance and the Rarity Problem}
+
+Table~\ref{tab:by_year} disaggregates the LightGBM results by test year. The
+classifier performs strongly in 2020 (macro-F1 0.828), 2022 (0.860), 2024
+(0.836), 2025 (0.778), and 2026 (0.779). The two low-stress years are informative.
+In 2021, the test year contains only one diffusion-stress day; the diffusion
+AUC is 0.983, but the F1 for that class is 0.100 because a single observation
+cannot support a stable point classification. In 2023, the test year contains
+only two stress days and no diffusion-stress days; the model predicts calm
+throughout, so the macro-F1 falls to 0.498 even though the jump AUC is 1.000.
+These results illustrate a general property of rare-event classification:
+ranking metrics remain high, but threshold-based F1 is unstable when a class
+is nearly absent. The pooled metrics in Table~\ref{tab:performance} are
+therefore the appropriate summary; the per-year table reports where the classifier is stable and where
+the rare-class composition changes.
+
+The 2024 and 2026 results are particularly relevant for policy. In 2024, the
+classifier identifies the September policy rally as a jump-stress episode and
+the January small-cap crisis as a jump-stress episode, even though the CSI 300
+itself was less affected than small-cap indices. In 2026, the model identifies
+three separate stress episodes (March, July, and October), with macro-F1
+between 0.73 and 0.78. These are the years in which the state probabilities
+are most useful for monitoring, because the market alternates between calm and
+stress within a few weeks.
+
+\input{tables/tab_by_year}
+
+\subsection{Confusion Matrix and Calibration}
+
+Figure~\ref{fig:confusion} reports the pooled confusion matrix. The classifier
+correctly identifies 97.8\% of calm days (1,326 of 1,356), 77.8\% of jump-
+stress days (151 of 194), and 57.8\% of diffusion-stress days (67 of 116). The
+main error is the confusion of diffusion stress with calm: 34.5\% of
+diffusion-stress days (40 of 116) are predicted as calm. The confusion of
+diffusion with jump stress is much smaller (7.8\%), and the confusion of jump
+with calm is 14.4\%. This asymmetry is the central empirical finding of the
+paper. Jump-driven stress has a distinctive signature---a high jump share, a
+high jump count, a negative realized skewness, and a high Hawkes branching
+ratio---so it is relatively easy to separate from calm. Diffusion-driven
+stress lacks a dominant jump component; it looks like a persistent elevation
+of ordinary volatility, and the classifier often treats it as a mild calm
+period.
+
+Figure~\ref{fig:calibration} shows the calibration of the binary stress
+probability. The curve tracks the 45-degree line closely, with a slight
+S-shape at the low end. The Brier score is 0.050, the AUROC is 0.944, and the
+AUPR is 0.874. For a policy user, the practical implication is that a
+probability of 0.8 corresponds to an observed stress frequency of roughly
+0.8, not to an arbitrary score. This is important because stabilization
+decisions are often framed in terms of alert thresholds.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig_confusion.pdf}
+\caption{Confusion matrix of the three-state classifier, pooled over the
+2020--2026 out-of-sample period. Cells report counts and row shares. The
+largest error is the classification of diffusion stress as calm
+(34.5\%).\label{fig:confusion}}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.54\textwidth]{figures/fig_calibration.pdf}
+\caption{Calibration of the binary stress probability. The horizontal axis is
+the predicted probability that the state is jump or diffusion stress; the
+vertical axis is the observed stress frequency within each decile. The dashed
+line is the 45-degree line. Brier score 0.050, AUROC 0.944, AUPR 0.874.
+\label{fig:calibration}}
+\end{figure}
+
+\subsection{What Drives the Classification?}
+
+Figure~\ref{fig:shap} reports the SHAP summary for the three classes, and
+Figure~\ref{fig:shapgroups} aggregates the mean absolute SHAP values into the
+three feature blocks. The patterns are consistent with the state
+characteristics in Table~\ref{tab:states}.
+
+For jump stress, the most important features are the jump share (mean
+$|$SHAP$|$ 0.384), the ratio of twenty-day to sixty-day realized variance
+(0.318), five-day realized variance (0.265), the twenty-day jump count
+(0.196), and five-day realized volatility (0.105). The ratio $RV^{(20)}/
+RV^{(60)}$ is informative because a jump episode raises short-horizon
+variance relative to the longer-run level, while a diffusion episode raises
+both. The H dispersion enters the top group (0.057), indicating that the
+stability of the roughness estimate helps separate jump clusters from
+smoother volatility states.
+
+For diffusion stress, the ranking is different. The jump share is still the
+most important feature (0.364), but it operates in the opposite direction: a
+low jump share, combined with high realized variance (0.332) and high
+five-day realized volatility (0.198), is the signature of diffusion stress.
+The jump count (0.066), the five-day-to-twenty-day variance ratio (0.063), and
+the maximum absolute return (0.062) follow. The roughness level is not in the
+top group for diffusion stress, but the roughness block as a whole contributes
+3\% of the explanatory weight, and removing it lowers the diffusion AUC from
+0.913 to 0.905.
+
+For calm days, five-day realized variance (0.817) and five-day realized
+volatility (0.357) dominate, followed by the five-day-to-twenty-day variance
+ratio (0.251). The jump block contributes only 5\% to the calm class, and the
+roughness block contributes 10\%. This is intuitive: calm days are identified
+mainly by low and stable volatility, while the jump and roughness blocks are
+more informative at the stress margin.
+
+The group shares in Figure~\ref{fig:shapgroups} summarize the division of
+labor. In jump stress, volatility accounts for 55\%, jump for 38\%, and
+roughness for 7\%. In diffusion stress, the shares are 59\%, 38\%, and 3\%.
+In calm, they are 85\%, 5\%, and 10\%. The jump block is therefore not a
+secondary refinement; it carries about two-fifths of the explanatory weight in
+both stress states. The roughness block is smaller but non-zero, and its
+contribution is concentrated in the jump-stress and calm states rather than in
+diffusion stress.
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\includegraphics[width=\fulllength]{figures/fig_shap_by_class.pdf}
+\end{adjustwidth}
+\caption{SHAP summary by state. Each panel shows the twelve most important
+features for one class. Points are individual out-of-sample observations;
+colour encodes the feature value; the horizontal axis is the SHAP value in
+log-odds. The model is estimated through 2024 and explained on 2025--2026.
+\label{fig:shap}}
+\end{figure}
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\includegraphics[width=\fulllength]{figures/fig_shap_groups.pdf}
+\end{adjustwidth}
+\caption{Share of mean absolute SHAP value by feature block and state. The
+volatility block dominates the calm state; the jump block accounts for about
+38\% of the explanatory weight in both stress states; the roughness block
+contributes 3--10\%.\label{fig:shapgroups}}
+\end{figure}
+
+\subsection{Ablation and Benchmarks}
+
+Table~\ref{tab:ablation} reports the feature-block ablation. Removing the
+volatility block is the most damaging change: macro-F1 falls from 0.803 to
+0.584, balanced accuracy from 0.778 to 0.629, and the diffusion AUC from 0.913
+to 0.795. Volatility is the backbone of the state definition and of the
+classifier. Removing the jump block lowers macro-F1 to 0.746 and balanced
+accuracy to 0.727; the diffusion F1 falls from 0.618 to 0.480 and the
+diffusion AUC from 0.913 to 0.869. The jump block is therefore the main source
+of discrimination between jump and diffusion stress. Removing the roughness
+block has a smaller effect---macro-F1 0.797, balanced accuracy 0.771, diffusion
+F1 0.603, diffusion AUC 0.905---but the direction is consistent: roughness
+adds a modest amount of information, mainly at the diffusion margin.
+
+The definition-free specification removes the five-day realized variance, the
+jump share, jump counts, jump indicators, and the five-day realized-volatility
+ratio. The classifier must recover the state from the remaining volatility,
+roughness, and clustering features. Macro-F1 falls to 0.599, balanced accuracy
+to 0.620, and the diffusion AUC to 0.827. The state type is therefore not
+purely a restatement of the definition: a substantial part of the signal can
+be recovered from correlated jump--rough features, but the direct variables
+carry additional information. This is the expected result for a measurement
+convention that is constructed from realized variance and jump share.
+
+The logit benchmarks isolate the incremental value of the feature blocks.
+A multinomial logit with realized variance only attains a macro-F1 of 0.622
+and balanced accuracy of 0.618. Adding QVIX does not improve the macro-F1
+(0.590) but raises balanced accuracy to 0.635. Adding the jump share produces
+the largest single gain: macro-F1 0.711, balanced accuracy 0.805, diffusion
+F1 0.446, and diffusion AUC 0.925. Adding the roughness exponent changes
+little in the logit (macro-F1 0.714, balanced accuracy 0.776, diffusion AUC
+0.906). The LightGBM model with the full jump--rough feature set improves
+further to 0.803, 0.778, 0.618, and 0.913. Two conclusions follow: the jump share is the single most valuable incremental
+feature for separating stress types, and non-linear interactions in the tree
+ensemble add value beyond the linear specification, especially for the
+diffusion class.
+
+We also estimated the LightGBM model with each additional feature block.
+Adding implied-volatility features leaves macro-F1 at 0.797 and the diffusion
+AUC at 0.906; adding liquidity features gives 0.802 and 0.913; adding
+cross-market features lowers macro-F1 to 0.768. Adding bond yields raises
+macro-F1 to 0.819 and the diffusion AUC to 0.924, a small gain that does not
+justify the additional parameters. The compact 29-feature model is therefore
+retained as the baseline.
+
+\input{tables/tab_ablation}
+
+\subsection{Event-Level Validation}
+
+Table~\ref{tab:events} reports the ten stress episodes. The classifier detects
+nine of them at a maximum stress probability of at least 0.8. The first alert
+occurs at or before the event start in six episodes: the 2020 global sell-off
+(five trading days before the narrative start), the 2022 Shanghai lockdown
+(on the start date), the 2024 policy rally (on the start date), the 2025
+tariff shock (on the start date), the 2026 Q1 stress (on the start date), and
+the 2026 Q3 stress (five trading days before). It occurs within four days
+after the start in the 2020 COVID-19 shock and the 2022 October sell-off, and
+eleven days after the start in the 2024 small-cap crisis. The 2026 Q4 episode
+is not detected at the 0.8 threshold; its maximum stress probability is 0.602,
+with diffusion stress as the dominant class.
+
+The type match at the day of maximum stress probability is perfect: in all ten
+episodes, the predicted stress type equals the realized stress type on that
+day. This is a stronger result than a simple hit rate, because the model must
+choose between two stress types rather than between stress and calm. The 2020
+global sell-off is a useful case. The realized state during the episode is
+predominantly diffusion stress (86.4\% of the window), and the model's
+maximum probability occurs five days before the narrative start, with
+diffusion stress as the dominant class. A level-based volatility index would
+have flagged the episode as stress but would not have identified its
+diffusion-driven character.
+
+The 2024 small-cap crisis illustrates a different scope condition. The CSI 300 was
+relatively resilient in January 2024, while small-cap indices fell sharply.
+The model alerts eleven days after the start of the small-cap episode and
+classifies the stress as jump-driven on the day of maximum probability. The
+result is consistent with the index coverage: a CSI 300 model cannot observe
+the small-cap liquidity spiral directly. This is a scope condition, not a
+failure of the classifier, and it motivates the cross-market extension
+discussed in Section~\ref{sec:discussion}.
+
+The 2026 Q4 episode is the only non-detection. The realized state is
+diffusion stress for 40.7\% of the window, but the maximum stress probability
+is 0.602. The model's diffusion probability rises to about 0.6, which is
+informative but below the policy-alert threshold. This is a useful reminder
+that diffusion stress can remain below a high-confidence threshold even when
+it is economically meaningful.
+
+\input{tables/tab_events}
+
+\subsection{Robustness}
+
+Table~\ref{tab:robust} varies the state-definition thresholds. The baseline
+0.80/0.60 definition produces a macro-F1 of 0.803 and balanced accuracy of
+0.778. A less stringent RV threshold of 0.75 with a jump threshold of 0.50
+produces a macro-F1 of 0.880 and balanced accuracy of 0.846; a 0.80/0.50
+definition produces 0.848 and 0.812; a 0.85/0.60 definition produces 0.787 and
+0.767. The results are stable across the 0.75--0.85 range. The 0.90/0.60
+definition produces a macro-F1 of 0.576 because diffusion-stress days become
+too rare (2.9\% of the sample) for stable estimation. The baseline is
+therefore a conservative choice: it defines extreme volatility as the top
+one-fifth of the trailing distribution, and the results improve when the
+threshold is relaxed.
+
+The one-day-ahead results are reported in Table~\ref{tab:next1}. The LightGBM
+model attains a macro-F1 of 0.698 and balanced accuracy of 0.685, with one-vs-
+rest AUCs of 0.921 for jump stress and 0.874 for diffusion stress. A
+persistence rule that repeats today's state attains a higher macro-F1 (0.830)
+and balanced accuracy (0.830) but lower AUCs (0.872 and 0.870). The state is
+highly persistent, so the persistence rule is a demanding point-forecast
+benchmark. The classifier's advantage is in ranking: its probabilities
+separate the days on which the state is about to change from the days on which
+it is not. The one-day-ahead exercise therefore delineates the horizon over
+which the signal remains informative; the framework is designed as a
+contemporaneous state monitor whose value lies in ranking, attribution, and
+regime typing.
+
+The definition-free specification in Table~\ref{tab:ablation} provides a
+second robustness check. Without the direct state variables, the classifier
+still attains a macro-F1 of 0.599, balanced accuracy of 0.620, jump AUC of
+0.910, and diffusion AUC of 0.827. The state type is therefore recoverable from correlated jump--rough signals;
+the direct variables add precision. The result supports the interpretation
+that the classifier captures a broader market signature.
+
+\input{tables/tab_robust}
+
+\input{tables/tab_next1}
+
+
+\subsection{Broad-Market Robustness}\label{sec:alla}
+
+The main analysis uses the CSI 300, a large-cap index. To test whether the
+typology is specific to large caps, we repeat the full pipeline on the Guozheng
+A index (sz399317), a broad capitalization-weighted index of A-shares listed on
+the Shanghai and Shenzhen exchanges. The sample period, the 29 features, the
+state definitions, the LightGBM specification, and the walk-forward design are
+unchanged. Daily Guozheng A data are from Sina Finance via AkShare; the index
+has no amount field, so the unused liquidity block uses a volume--price proxy.
+None of the main features depends on that proxy.
+
+Table~\ref{tab:alla_performance} compares the two markets. The broad market
+improves on most metrics: macro-F1 rises from 0.803 to 0.848, balanced accuracy
+from 0.778 to 0.799, jump F1 from 0.827 to 0.865, and diffusion F1 from 0.618
+to 0.718. The jump AUC rises from 0.966 to 0.979, while the diffusion AUC is
+essentially unchanged (0.910 versus 0.913). The binary stress probability
+keeps the same AUROC (0.944), raises AUPR from 0.874 to 0.924, and lowers the
+Brier score from 0.050 to 0.048. The improvement is therefore concentrated in
+the diffusion class and in the precision of the stress probability, not in the
+ranking of jump stress, which was already high.
+
+Table~\ref{tab:alla_events} compares the event-level evidence. The all-A model
+detects all ten episodes at $P\geq0.8$ (CSI 300: nine), and seven alerts occur
+at or before the event start (CSI 300: six); the type match at the day of
+maximum probability remains 10/10 in both markets. Three episodes illustrate
+the difference. The 2024 small-cap crisis is detected on the event start date
+in the all-A market, versus eleven trading days after the start in CSI 300.
+The 2026 Q4 diffusion episode reaches a maximum stress probability of 0.988 in
+the all-A market, versus 0.602 in CSI 300, which stays below the alert
+threshold. The 2026 Q3 episode is detected four days before the narrative start
+in the all-A market, versus five days in CSI 300. These differences are
+consistent with the broader index's greater exposure to small-cap and
+liquidity-driven stress.
+
+The state composition also shifts. In the out-of-sample period, the all-A
+market spends 78.1\% of days in calm, 14.0\% in jump stress, and 7.9\% in
+diffusion stress, versus 81.4\%, 11.6\%, and 7.0\% for CSI 300. The broader
+market therefore contains more jump-stress days and a slightly larger diffusion
+share, which is consistent with the presence of smaller and more
+liquidity-sensitive stocks.
+
+Two qualifications matter. First, the random forest is the strongest single
+model on the all-A market (macro-F1 0.881, diffusion F1 0.793, diffusion AUC
+0.949), while LightGBM remains strong (0.848, 0.718, 0.910). The LightGBM
+hyperparameters were fixed for the CSI 300 analysis and were not re-tuned for
+the broad market, so the ranking of model families is market-dependent.
+Second, the 2023 rare-class problem persists: the all-A test year contains one
+jump-stress day and two diffusion-stress days, and the macro-F1 is 0.331. The
+broad-market check therefore supports the typology and the event coverage, but
+it does not remove the rare-class instability documented in
+Section~\ref{sec:results}.
+
+\input{tables/tab_alla_performance}
+
+\input{tables/tab_alla_events}
+
+Figure~\ref{fig:alla_timeline} in the Appendix shows the all-A index, the
+realized states, and the predicted probabilities. The visual pattern mirrors
+the CSI 300 timeline: jump stress appears in short clusters around large
+drawdowns and rally reversals, while diffusion stress persists at moderate
+volatility levels. The broad-market evidence therefore reinforces the
+interpretation that the three states capture distinct market dynamics rather
+than a large-cap artefact.
+
+\subsection{Summary of Findings}
+
+Four results stand out. The three-state classifier identifies extreme
+volatility states out of sample with a macro-F1 of 0.803 and balanced accuracy
+of 0.778, and its per-class AUCs are above 0.90. The jump block is the main
+discriminator between jump and diffusion stress: removing it lowers the
+diffusion F1 from 0.618 to 0.480 and the diffusion AUC from 0.913 to 0.869.
+Diffusion stress is systematically harder to identify than jump stress; 34.5\%
+of diffusion-stress days are classified as calm, and the one-day-ahead
+diffusion AUC is lower than the jump AUC. The event-level evidence is
+consistent with the statistical evidence: nine of ten episodes are detected,
+six alerts occur at or before the event start, and the predicted type matches
+the realized type on the day of maximum probability in all ten episodes.

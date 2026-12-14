@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the manuscript."
+title: "Real-Time Identification of Extreme Volatility States in China's Capital Market: A Jump–Rough Volatility Machine-Learning Approach"
+authors:
+  - family-names: Li
+    given-names: Qize
+    email: liqize@btbu.edu.cn
+    affiliation: "School of Economics, Beijing Technology and Business University, Beijing 100048, China"
+  - family-names: Wang
+    given-names: Yile
+    email: 2401050128@st.btbu.edu.cn
+    affiliation: "School of Economics, Beijing Technology and Business University, Beijing 100048, China"
+year: 2026
+type: software
+license: MIT
+url: "https://github.com/KarlHeinrich-jpg/extreme-volatility-identification-china"
+repository-code: "https://github.com/KarlHeinrich-jpg/extreme-volatility-identification-china"

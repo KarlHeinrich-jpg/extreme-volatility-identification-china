@@ -1,0 +1,102 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  box/.style={draw=black, line width=0.6pt, rounded corners=2pt,
+              fill=white, align=center, font=\scriptsize,
+              inner sep=3pt, minimum height=2.95cm, text width=2.95cm},
+  shade/.style={box, fill=gray!10},
+  policy/.style={box, fill=gray!22},
+  note/.style={draw=black, dashed, line width=0.5pt, rounded corners=2pt,
+               fill=white, align=center, font=\scriptsize,
+               inner sep=3pt, text width=2.75cm, minimum height=2.95cm},
+  arrow/.style={-{Latex[length=2.2mm,width=1.6mm]}, line width=0.7pt,
+                draw=black},
+  dashedarrow/.style={-{Latex[length=2.2mm,width=1.6mm]}, line width=0.7pt,
+                      draw=black, dashed},
+  label/.style={font=\fontsize{6.6}{7.4}\selectfont, fill=white,
+                inner sep=0.8pt, align=center}
+]
+
+% ---------------- top row ----------------
+\node[box] (data) at (1.5,0) {%
+  \textbf{Data}\\[1pt]
+  CSI 300 OHLC\\
+  2015--2026\\
+  2,768 days};
+
+\node[box] (feat) at (5.95,0) {%
+  \textbf{Jump--rough}\\
+  \textbf{features}\\[1pt]
+  Volatility: RV,\\
+  semivariance\\
+  Jump: share, counts\\
+  Roughness: $H$};
+
+\node[shade] (labels) at (10.4,0) {%
+  \textbf{Three-state labels}\\[1pt]
+  Calm / jump /\\
+  diffusion\\
+  Trailing RV 80\%\\
+  and jump-share 60\%};
+
+\node[shade] (model) at (14.85,0) {%
+  \textbf{LightGBM}\\
+  \textbf{classifier}\\[1pt]
+  Multiclass\\
+  Class-balanced\\
+  Expanding window\\
+  1-year validation};
+
+% ---------------- bottom row ----------------
+\node[shade] (probs) at (14.85,-4.2) {%
+  \textbf{State}\\
+  \textbf{probabilities}\\[1pt]
+  $P$(calm), $P$(jump),\\
+  $P$(diffusion)\\
+  $P$(stress) =\\
+  $P$(jump)+$P$(diff)};
+
+\node[shade] (attr) at (10.4,-4.2) {%
+  \textbf{Attribution and}\\
+  \textbf{validation}\\[1pt]
+  SHAP by state\\
+  Ablation and\\
+  calibration\\
+  Event timing};
+
+\node[policy] (policy) at (5.95,-4.2) {%
+  \textbf{Policy layer}\\[1pt]
+  State-contingent\\
+  tool activation\\
+  Monitoring and\\
+  communication\\
+  Exit triggers};
+
+\node[note] (eval) at (1.5,-4.2) {%
+  \textbf{Evaluation}\\[1pt]
+  Out-of-sample\\
+  2020--2026\\
+  Block bootstrap\\
+  and DM tests};
+
+% ---------------- arrows ----------------
+\draw[arrow] (data) -- node[label, above] {build} (feat);
+\draw[arrow] (feat) -- node[label, above] {define} (labels);
+\draw[arrow] (labels) -- node[label, above] {train} (model);
+
+\draw[arrow] (model) -- node[label, right] {daily} (probs);
+\draw[arrow] (probs) -- node[label, above] {explain} (attr);
+\draw[arrow] (attr) -- node[label, above] {map} (policy);
+
+% ---------------- retraining loop ----------------
+\draw[dashedarrow] (model.north) -- (14.85,1.75) --
+  node[label, above, pos=0.5] {expanding-window retraining $\cdot$
+  1-year validation $\cdot$ 5-day purge} (5.95,1.75) -- (feat.north);
+
+\end{tikzpicture}
+\end{document}

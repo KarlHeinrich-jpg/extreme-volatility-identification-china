@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+manuscript/render/
+manuscript/*.aux
+manuscript/*.log
+manuscript/*.out
+manuscript/*.bbl
+manuscript/*.blg
+manuscript/*.toc
+manuscript/*.synctex.gz
+Risks_submission_package.zip
